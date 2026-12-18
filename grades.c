@@ -2,7 +2,7 @@
 #include "linked-list.h"
 #include <string.h>
 #include <stdlib.h>
-
+#include <stdio.h>
 
 struct course {
     char *name;
@@ -261,6 +261,24 @@ float grades_calc_avg(struct grades *grades, int id, char **out){
     return -1;
 }
 
+
+int print_student (struct student *student){
+    if (student == NULL) return 1; 
+    printf("%s %d:", student->name, student->id);
+
+    struct iterator *it = list_begin(student->courses); 
+    while (it != NULL){
+        struct course *CurCourse = ((struct course*)(list_get(it)));
+        printf(" %s %d", CurCourse->name, CurCourse->grade);
+        it=list_next(it);
+        if (it != NULL){
+            printf(",");
+        }
+    }
+    printf("\n");
+    return 0;
+}
+
 /**
  * @brief Prints the courses of the student with "id" in the following format:
  * STUDENT-NAME STUDENT-ID: COURSE-1-NAME COURSE-1-GRADE, [...]
@@ -270,7 +288,21 @@ float grades_calc_avg(struct grades *grades, int id, char **out){
  * @note The courses should be printed according to the order 
  * in which they were inserted into "grades"
  */
-int grades_print_student(struct grades *grades, int id);
+int grades_print_student(struct grades *grades, int id){
+    if (grades == NULL) return 1;
+
+    struct iterator *it = list_begin(grades->students);     
+
+    while (it != NULL){
+        struct student *CheckedStudent =(struct student*) list_get(it);
+        if (CheckedStudent->id == id){
+            print_student(CheckedStudent);
+            return 0;
+        }
+        it=list_next(it);
+    }
+    return -1;
+}
 
 /**
  * @brief Prints all students in "grade", in the following format:
@@ -283,4 +315,14 @@ int grades_print_student(struct grades *grades, int id);
  * @note The courses should be printed according to the order 
  * in which they were inserted into "grades"
  */
-int grades_print_all(struct grades *grades);
+int grades_print_all(struct grades *grades){
+    if (grades == NULL) return 1;
+
+    struct iterator *it = list_begin(grades->students);     
+
+    while (it != NULL){
+        print_student((struct student*) list_get(it));
+        it=list_next(it);
+    }
+    return 0;
+}
