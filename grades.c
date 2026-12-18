@@ -189,8 +189,8 @@ int grades_add_student(struct grades *grades, const char *name, int id){
  */
 int grades_add_grade(struct grades *grades,const char *name,
     int id,int grade){
-    if (grade == NULL || grade<0 || grade> 100) return 1;
-
+    if (grade<0 || grade> 100) return 1;
+    if (grades == NULL) return 1; 
     struct course *NewGrade = course_add(name,grade);
     if (NewGrade == NULL) return 1;
     
