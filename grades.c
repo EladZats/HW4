@@ -231,7 +231,35 @@ int grades_add_grade(struct grades *grades,const char *name,
  * @note If the student has no courses, the average is 0.
  * @note On error, sets "out" to NULL.
  */
-float grades_calc_avg(struct grades *grades, int id, char **out);
+float grades_calc_avg(struct grades *grades, int id, char **out){
+    int sum =0;
+    int num =0;
+    if (out == NULL) return -1;
+    *out = NULL;
+    if (grades == NULL) return -1; 
+
+    struct iterator *it = list_begin(grades->students);     
+
+    while (it != NULL){
+        struct student *CheckedStudent =(struct student*) list_get(it);
+        if (CheckedStudent->id == id){
+            char *StudPointer = malloc (strlen (CheckedStudent->name)+1);
+            if (StudPointer == NULL) return -1;
+            strcpy(StudPointer,CheckedStudent->name);
+            *out = StudPointer;
+            struct iterator *it2 = list_begin(CheckedStudent->courses); 
+            while (it2 != NULL){
+                sum += ((struct course*)(list_get(it2)))->grade;
+                num ++;
+                it2=list_next(it2);
+            }
+            if (num == 0) return 0;
+            return (float) (sum) /num;
+        }
+        it=list_next(it);
+    }
+    return -1;
+}
 
 /**
  * @brief Prints the courses of the student with "id" in the following format:
